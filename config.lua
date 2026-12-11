@@ -1,5 +1,5 @@
 return{
-	Spinarak = true,
+	Spinarak = false,
 	Paldean_Wooper = true,
 	Drifloon = true,
 	Hippopotas = true,
