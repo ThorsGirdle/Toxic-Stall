@@ -45,7 +45,7 @@ local brave = {
 							local legalRanks = {}
 							--[[if G.jokers and G.jokers.cards then
 								for _, joker in ipairs(G.jokers.cards) do
-									if joker.ability and joker.ability.extra and joker.ability.extra.braveWhiteList then
+									if type(joker.ability) == "table" and type(joker.ability.extra) == "table" and joker.ability.extra.braveWhiteList then
 										for k, j in ipairs(joker.ability.extra.braveWhiteList) do
 											if not next(legalRanks, j) then
 												table.insert(legalRanks, j)

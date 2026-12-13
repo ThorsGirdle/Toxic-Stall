@@ -39,9 +39,7 @@ local yungoos={
 		return pokermon.scaling_evo(self, card, context, "j_stall_gumshoos", card.ability.extra.totalEarned, self.config.evo_rqmt)
   end,
 	set_ability = function(self, card, initial, delay_sprites)
-		if initial then
-			reset_yungoos_card()
-		end
+
 		if G.playing_cards and ((not G.GAME.current_round.yungoos_suit or not G.GAME.current_round.yungoos_rank) or (G.jokers and not next(find_joker('yungoos')) and not next(find_joker('gumshoos')))) then
 		 	reset_yungoos_card()
 		end
