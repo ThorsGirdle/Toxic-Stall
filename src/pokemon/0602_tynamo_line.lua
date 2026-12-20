@@ -1,7 +1,7 @@
 local tynamo = {
 	name = "tynamo",
 	--pos = {x = 0, y = 0},
-	config = {extra = {rounds = 4}},
+	config = {extra = {rounds = 5}},
 	loc_vars = function(self, info_queue, card)
 		local abbr = card.ability.extra
 		return {vars = {abbr.rounds}}
@@ -47,6 +47,7 @@ local eelektrik = {
 	perishable_compat = true,
 	blueprint_compat = false,
 	eternal_compat = true,
+	item_req = "thunderstone",
 	
 	calculate = function(self, card, context)
 		if context.first_hand_drawn and not context.blueprint then
@@ -61,7 +62,7 @@ local eelektrik = {
 				colour = G.C.MONEY
 			}
 		end
-		return pokermon.level_evo(self, card, context, "j_stall_eelektross")
+		return pokermon.item_evo(self, card, context, "j_stall_eelektross")
 	end,
 }
 

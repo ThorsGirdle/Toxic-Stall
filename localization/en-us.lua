@@ -311,7 +311,7 @@ return {
 					"its rank by {C:attention}1{} and earn",
 					"half its rank as {C:money}${},", 
 					"rounded down",
-					"{C:inactive,s:0.8}(Evolves after {C:attention,s:0.8}#1#{C:inactive,s:0.8} rounds)",
+					"{C:inactive,s:0.8}(Evolves with a {C:attention,s:0.8}Thunder Stone{C:inactive,s:0.8})",
 				}
 			},
 			j_stall_eelektross = {
