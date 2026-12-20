@@ -11,6 +11,7 @@ return{
 	Deerling = true,
 	Foongus = true,
 	Joltik = true,
+	Tynamo = true,
 	Mienfoo = true,
 	Druddigon = true,
 	Larvesta = true,
@@ -42,5 +43,4 @@ return{
 	ChoiceBand = true,
 	EjectButton = true,
 	ZCrystal = true,
-	--Tynamo = true
 }

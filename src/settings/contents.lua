@@ -15,6 +15,7 @@ return {
       title = function() return localize("stall_regular_pokemon2") end,
       tiles = {
 				{ list = { "j_stall_joltik", "j_stall_galvantula" }, label = function() return localize { type = "name_text", set = "Joker", key = "j_stall_joltik" } end, config_key = "Joltik" },
+				{ list = { "j_stall_tynamo", "j_stall_eelektrik", "j_stall_eelektross", "j_stall_mega_eelektross"}, label = function() return localize { type = "name_text", set = "Joker", key = "j_stall_tynamo" } end, config_key = "Tynamo" },
 				{ list = { "j_stall_mienfoo", "j_stall_mienshao" }, label = function() return localize { type = "name_text", set = "Joker", key = "j_stall_mienfoo" } end, config_key = "Mienfoo" },
 				{ list = { "j_stall_druddigon" }, label = function() return localize { type = "name_text", set = "Joker", key = "j_stall_druddigon" } end, config_key = "Druddigon" },
 				{ list = { "j_stall_larvesta", "j_stall_volcarona" }, label = function() return localize { type = "name_text", set = "Joker", key = "j_stall_larvesta" } end, config_key = "Larvesta" },

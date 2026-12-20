@@ -293,13 +293,45 @@ return {
 					"{C:attention}half{} the {C:attention}sum{} of previous hand",
 				}
 			},
+			--602
 			j_stall_tynamo = {
 				name = 'Tynamo',
 				text = {
 					"If first hand of round ",
-					"has only 1 card, reduce",
-					"its rank by 1"
-
+					"has only {C:attention}1{} card, reduce",
+					"its rank by {C:attention}1{}",
+					"{C:inactive,s:0.8}(Evolves after {C:attention,s:0.8}#1#{C:inactive,s:0.8} rounds)",
+				}
+			},
+			j_stall_eelektrik = {
+				name = 'Eelektrik',
+				text = {
+					"If first hand of round ",
+					"has only {C:attention}1{} card, reduce",
+					"its rank by {C:attention}1{} and earn",
+					"half its rank as {C:money}${},", 
+					"rounded down",
+					"{C:inactive,s:0.8}(Evolves after {C:attention,s:0.8}#1#{C:inactive,s:0.8} rounds)",
+				}
+			},
+			j_stall_eelektross = {
+				name = 'Eelektross',
+				text = {
+					"If first hand of round ",
+					"has only {C:attention}1{} card, reduce",
+					"its rank by {C:attention}1{} and earn",
+					"its rank as {C:money}${}", 
+				}
+			},
+			j_stall_mega_eelektross = {
+				name = 'Mega Eelektross',
+				text = {
+					"Increase rank of highest ranked", 
+					"cards in poker hand by {C:attention}1{}",
+					"{br:2}ERROR - CONTACT STEAK",
+					"Highest ranked cards in {C:attention}poker{}",
+					"{C:attention}hand{} give half their rank",
+					"in {X:mult,C:white}X{} Mult when scored"
 				}
 			},
 			--619
