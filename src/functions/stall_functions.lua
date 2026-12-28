@@ -80,20 +80,7 @@ SMODS.current_mod.calculate = function(self, context)
 		else
 			rockium_hand_limit(-1)
 		end
-		if G.hand and G.hand.cards then
-			for _, v in ipairs(G.hand.cards) do
-				if SMODS.has_enhancement(v, "m_stall_gem") then 
-					v.ability.extra.isScoring = false
-				end
-			end
-		end
-		for _, v in ipairs(context.scoring_hand) do
-			if SMODS.has_enhancement(v, "m_stall_gem") then 
-				v.ability.extra.isScoring = true
-			end
-		end
 	end
-	
 	if context.setting_blind then
 		if G.deck and G.deck.cards then
 			for i,v in ipairs(G.deck.cards) do
@@ -293,20 +280,6 @@ rockium_hand_limit = function(change)
 	end
 end
 
--- so you dont get sick of the energize notification
-set_gem_vars = function(bool)
-	if not G.GAME.current_round.gem then
-		G.GAME.current_round.gem = {}
-		G.GAME.current_round.gem.set = true
-		G.GAME.current_round.gem.energize = true
-	end
-	if bool then
-		G.GAME.current_round.gem.energize = true
-	else 
-		G.GAME.current_round.gem.energize  = false
-	end
-end
-
 reset_money_earned = function()
 	G.GAME.current_round.amount_gained = 0
 end
@@ -367,12 +340,10 @@ end
 function SMODS.current_mod.reset_game_globals(run_start)
 	reset_toxic_scaling()
 	reset_clue()
-	set_gem_vars(true)
 	reset_money_earned()
   if run_start then
     set_focused_vars()
 		set_toxic_rounds()
-
   end
 end
 
