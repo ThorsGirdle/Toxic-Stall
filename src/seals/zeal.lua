@@ -66,9 +66,20 @@ local zeal_calculate = {
     end
   end,
   ["m_gold"] = function(self, card, context)
+		--needed in case the Electrium card is played or discarded
+	if context.hand_drawn and SMODS.drawn_cards then
+		for i, drawnCard in ipairs(SMODS.drawn_cards) do
+			if drawnCard == card then
+				card.ability.seal.goldTurns = 0
+				break
+			end
+		end
+	end
+		
     if context.before and card.area == G.hand then
       card.ability.seal.goldTurns = (card.ability.seal.goldTurns or 0) + 1
     end
+		
     if context.playing_card_end_of_round and context.cardarea == G.hand and not context.game_over then
       local turns = card.ability.seal.goldTurns
       card.ability.seal.goldTurns = 0
