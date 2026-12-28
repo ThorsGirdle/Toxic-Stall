@@ -1,7 +1,9 @@
+local E = pokermon.energy
+
 local druddigon = {
 	name = "druddigon",
 	--pos = {x = 0, y = 0},
-	config = {extra = {targets = {{type = "Grass"}}, scoredGems = 0}},
+	config = {extra = {targets = {{type = "Grass"}}, gems = 0}},
 	loc_vars = function(self, info_queue, card)
 		local abbr = card.ability.extra
 		local highlight_colour = abbr.targets[1].type ~= "Lightning" and G.C.WHITE or G.C.BLACK
@@ -23,40 +25,40 @@ local druddigon = {
 	blueprint_compat = true,
 	eternal_compat = true,
 	enhancement_gate = 'm_stall_gem',
-	
 	calculate = function(self, card, context)
-		if context.modify_scoring_hand then
-			local gemCount = 0
-			for _, v in ipairs(context.scoring_hand) do
-				if SMODS.has_enhancement(v, "m_stall_gem") then 
-					gemCount = gemCount + 1
-				end
-			end
-			card.ability.extra.scoredGems = gemCount
-		end
-	
-		if context.press_play and card.ability.extra.scoredGems > 0 then
-			for i,v in ipairs(pokermon.find_pokemon_type(card.ability.extra.targets[1].type)) do
-				if pokermon.energy.is_energizable(v) and  G.GAME.current_round.gem and G.GAME.current_round.gem.energize and  G.GAME.current_round.gem.energize == true then
-					pokermon.energy.energize(v, card.ability.extra.targets[1].type, false, false, card.ability.extra.scoredGems) --To Do: make Gem's energy given a global. If you want it sooner than later let me know
-					set_gem_vars(false)
-				elseif pokermon.energy.is_energizable(v) then
-					pokermon.energy.energize(v, card.ability.extra.targets[1].type, false, true, card.ability.extra.scoredGems)
-				end
-			end
-		end
-		
-		if context.after and card.ability.extra.scoredGems > 0 then
-			for i,v in ipairs(pokermon.find_pokemon_type(card.ability.extra.targets[1].type)) do
-				if pokermon.energy.is_energizable(v) then
-					pokermon.energy.energize(v, card.ability.extra.targets[1].type, false, true, -card.ability.extra.scoredGems)
-				end
-			end
-			set_gem_vars(true)
-			card.ability.extra.scoredGems = 0
+    local extra = card.ability.extra
+    -- Energize before
+    if context.before and pokermon.has(context.scoring_hand, card) then
+      extra.gems = #pokermon.filter(context.scoring_hand, function(c) return SMODS.has_enhancement(c, "m_stall_gem") end)
+      local findFunc = function(joker) return pokermon.is_type(joker, extra.targets[1].type) and E.is_energizable(joker) end
+      for _, joker in pairs(pokermon.filter(G.jokers.cards, findFunc)) do
+        E.energize(joker, extra.gems)
+        -- We only want the energized message *once*
+        if not joker.stall_gem_flag then
+          joker.stall_gem_flag = true
+          SMODS.calculate_effect({
+            message = localize("poke_energized_ex"),
+            colour = pokermon.colours.pink
+          }, joker)
+        end
+      end
+    end
+		-- De-Energize after
+		if context.after and extra.gems > 0 then
+			extra.gems = #pokermon.filter(context.scoring_hand, function(c) return SMODS.has_enhancement(c, "m_stall_gem") end)
+      local findFunc = function(joker) return pokermon.is_type(joker, extra.targets[1].type) and E.is_energizable(joker) end
+      G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.1,
+        func = function()
+          for _, joker in pairs(pokermon.filter(G.jokers.cards, findFunc)) do
+            E.energize(joker, -extra.gems, {silent = true})
+            joker.stall_gem_flag = nil
+          end
+          extra.gems = 0
+          return true
+        end
+      }))
 		end
 	end,
-	
 	set_nature = function(self, card)
 		local pool = {}
 		for _, t in ipairs(POKE_TYPES) do
@@ -65,7 +67,6 @@ local druddigon = {
 		pseudoshuffle(pool, 'druddigon')
 		card.ability.extra.targets[1].type = table.remove(pool)
   end,
-	
 	set_ability = function(self, card, initial, delay_sprites)
 	  if initial then
 			self:set_nature(card)

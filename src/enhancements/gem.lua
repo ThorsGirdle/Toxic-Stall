@@ -1,91 +1,79 @@
+local E = pokermon.energy
+
 local gem = {
-	key = "gem",		
+	key = "gem",
   atlas = "PlaceholderStallEnhancements",
 	--artist = 
   pos = { x = 1, y = 0 },
-	config = {extra = {energyGiven = 1, currentType = "Grass", cycleTypes = {}, isScoring = false, wasSet = false}},
-	any_suit = false,
-  replace_base_card = false,
-  no_rank = false,
-  no_suit = false,
-  always_scores = false,
+	config = { extra = { e_amount = 1, type = "Grass", typelist = {} } },
   unlocked = true,
   discovered = true,
   no_collection = false,
 	weight = 6,
-
   loc_vars = function(self, info_queue, card)
-		local abbr = card.ability.extra
-		local highlight_colour = abbr.currentType ~= "Lightning" and G.C.WHITE or G.C.BLACK
+		local extra = card.ability.extra
+		local highlight_colour = extra.type ~= "Lightning" and G.C.WHITE or G.C.BLACK
 		return {
-			vars = {abbr.energyGiven, abbr.currentType, colours = {pokermon.colours[string.lower(abbr.currentType)], highlight_colour}}
+			vars = {
+        extra.e_amount,
+        extra.type,
+        colours = { pokermon.colours[string.lower(extra.type)], highlight_colour }
+      }
 		}
 	end,
-
 	get_next_type = function(self, card)
-    if not card.ability.extra.cycleTypes or #card.ability.extra.cycleTypes < 1 then
-      card.ability.extra.cycleTypes = copy_table(POKE_TYPES)
-      pseudoshuffle(card.ability.extra.cycleTypes, 'gem')
+    if not card.ability.extra.typelist or #card.ability.extra.typelist < 1 then
+      card.ability.extra.typelist = copy_table(POKE_TYPES)
+      pseudoshuffle(card.ability.extra.typelist, 'gem')
     end
-    return table.remove(card.ability.extra.cycleTypes)
+    return table.remove(card.ability.extra.typelist)
   end,
-
 	calculate = function(self, card, context)
-		if context.press_play and card.ability.extra.isScoring == true then
-			for i,v in ipairs(pokermon.find_pokemon_type(card.ability.extra.currentType)) do
-				if pokermon.energy.is_energizable(v) and  G.GAME.current_round.gem and G.GAME.current_round.gem.energize and  G.GAME.current_round.gem.energize == true then
-					pokermon.energy.energize(v, card.ability.extra.currentType, false, false, card.ability.extra.energyGiven) --To Do: make Gem's energy given a global. If you want it sooner than later let me know
-					set_gem_vars(false)
-				elseif pokermon.energy.is_energizable(v) then
-					pokermon.energy.energize(v, card.ability.extra.currentType, false, true, card.ability.extra.energyGiven)
-				end
-			end
+    local extra = card.ability.extra
+    -- Energize before
+    if context.before and pokermon.has(context.scoring_hand, card) then
+      local findFunc = function(joker) return pokermon.is_type(joker, extra.type) and E.is_energizable(joker) end
+      for _, joker in pairs(pokermon.filter(G.jokers.cards, findFunc)) do
+        E.energize(joker, extra.e_amount, {silent = true})
+        -- We only want the energized message *once*
+        if not joker.stall_gem_flag then
+          joker.stall_gem_flag = true
+          SMODS.calculate_effect({
+            message = localize("poke_energized_ex"),
+            colour = pokermon.colours.pink
+          }, joker)
+        end
+      end
+    end
+    -- De-Energize after
+		if context.after and pokermon.has(context.scoring_hand, card) then
+      local findFunc = function(joker) return pokermon.is_type(joker, extra.type) and E.is_energizable(joker) end
+      G.E_MANAGER:add_event(Event({ trigger = 'after', delay = 0.1,
+        func = function()
+          for _, joker in pairs(pokermon.filter(G.jokers.cards, findFunc)) do
+            E.energize(joker, -extra.e_amount, {silent = true})
+            joker.stall_gem_flag = nil
+          end
+          return true
+        end
+      }))
 		end
-		
-		if context.after then
-			if card.ability.extra.isScoring == true then
-				for i,v in ipairs(pokermon.find_pokemon_type(card.ability.extra.currentType)) do
-					if pokermon.energy.is_energizable(v) then
-						pokermon.energy.energize(v, card.ability.extra.currentType, false, true, -card.ability.extra.energyGiven)
-					end
-				end
-			end
-			set_gem_vars(true)
-		end
-		
+    -- Change target type on discard
 		if context.discard and context.other_card == card then
-			card.ability.extra.currentType = self:get_next_type(card)
+			extra.type = self:get_next_type(card)
 			return {
-				message = card.ability.extra.currentType,
-				colour = pokermon.colours[string.lower(card.ability.extra.currentType)],
+				message = extra.type,
+				colour = pokermon.colours[string.lower(extra.type)],
 			}
 		end
-		
-		if card.ability.extra.wasSet == true then
-			card.ability.extra.cycleTypes = {}
-				for _, t in ipairs(POKE_TYPES) do
-					table.insert(card.ability.extra.cycleTypes, t)
-				end
-			pseudoshuffle(card.ability.extra.cycleTypes, 'gem')
-			card.ability.extra.wasSet = false
-		end
 	end,
-	
 	set_ability = function(self, card, initial, delay_sprites)
-		if not card.ability.extra.cycleTypes or #card.ability.extra.cycleTypes < 1 then
-			for _, t in ipairs(POKE_TYPES) do
-				table.insert(card.ability.extra.cycleTypes, t)
-			end
-		end
-		pseudoshuffle(card.ability.extra.cycleTypes, 'gem')
-		card.ability.extra.currentType = self:get_next_type(card)	
+    if initial then card.ability.extra.type = self:get_next_type(card) end
 	end,
-	
-	in_pool = function(self)
-    return stall_config.DustyGeode
-	end,
+	in_pool = function(self) return stall_config.DustyGeode end,
 }
+
 return {
 	name = "Enhancements",
-	list = { gem, }
+	list = { gem },
 }

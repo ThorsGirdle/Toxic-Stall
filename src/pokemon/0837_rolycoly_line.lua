@@ -80,7 +80,7 @@ local carkol = {
 			for _, removed_card in ipairs(context.removed) do
 				card.ability.extra.destroyedNum = card.ability.extra.destroyedNum + 1
 				if SMODS.has_enhancement(removed_card, 'm_stall_gem') then
-					pokermon.apply_type_sticker(G.jokers.cards[1], removed_card.ability.extra.currentType)
+					pokermon.apply_type_sticker(G.jokers.cards[1], removed_card.ability.extra.type)
 					card_eval_status_text(G.jokers.cards[1], 'extra', nil, nil, nil, {message = localize("poke_tera_ex"), colour = G.C.SECONDARY_SET.Spectral})
 				end
 			end
@@ -108,6 +108,7 @@ local coalossal = {
 	config = {extra = {Xmult = 3, cardDestroyed = false, discards = 1, discardGiven = false}},
 	loc_vars = function(self, info_queue, card)
 		info_queue[#info_queue+1] = G.P_CENTERS.m_stall_gem
+    local active
 		local abbr = card.ability.extra
 		if abbr.cardDestroyed == true then
 			active = "Active!"
@@ -136,7 +137,7 @@ local coalossal = {
 		if context.remove_playing_cards and not context.blueprint then
 			for _, removed_card in ipairs(context.removed) do
 				if SMODS.has_enhancement(removed_card, 'm_stall_gem') then
-					pokermon.apply_type_sticker(G.jokers.cards[1], removed_card.ability.extra.currentType)
+					pokermon.apply_type_sticker(G.jokers.cards[1], removed_card.ability.extra.type)
 					card_eval_status_text(G.jokers.cards[1], 'extra', nil, nil, nil, {message = localize("poke_tera_ex"), colour = G.C.SECONDARY_SET.Spectral})
 				end
 			end
@@ -166,7 +167,7 @@ local coalossal = {
 		
 	end,
 	remove_from_deck = function(self, card, from_debuff)
-		if cardDestroyed == true then
+		if card.ability.extra.cardDestroyed == true then
 			G.GAME.round_resets.discards = G.GAME.round_resets.discards - card.ability.extra.discards
 			ease_discard(-card.ability.extra.discards)
 		end
